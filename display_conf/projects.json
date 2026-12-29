@@ -34,7 +34,7 @@
     {
         "title": "Learning Without Forgetting: Online Learning for NERC",
         "thumbnail": "assets/projects/ol/thumbnail.png",
-        "comingSoon": true
+        "content": "assets/projects/ol/project.html"
     },
     {
         "title": "Impact of Multimodal LLMs for Document Understanding",

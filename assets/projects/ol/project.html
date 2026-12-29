@@ -1,0 +1,175 @@
+<!-- Meta info row -->
+<div style="display: flex; flex-wrap: wrap; margin-bottom: 1rem; align-items: center;">
+  <!-- Published / conference info -->
+  <p style="color: grey; padding: 0rem 1rem; margin: 0;">
+    <i>SEPLN 2026, 42nd International Conference of the Spanish Society for Natural Language Processing
+      <a href="https://ceur-ws.org/Vol-4301/Poster11.pdf" target="_blank">[Paper]</a>
+    </i>
+  </p>
+
+  <!-- TL;DR centered -->
+  <div class="tldr-container">
+    <div class="tldr-box">
+      <div class="tldr-text">
+        <span>TL;DR</span>
+        <span>AI-generated audio summary</span>
+      </div>
+
+      <audio controls class="tldr-audio">
+        <source src="assets/projects/ol/ol_summary.m4a" type="audio/mpeg">
+        Your browser does not support the audio element.
+      </audio>
+    </div>
+  </div>
+</div>
+
+
+<!-- Content -->
+<p>
+  <strong>Learning Without Forgetting: Online Adaptation of Transformer-based NERC Models</strong>
+  explores how <strong>Online Learning (OL)</strong> can be used to continuously adapt
+  Transformer-based Named Entity Recognition and Classification (NERC) models as new data arrives.
+  Unlike conventional static training, real-world NLP systems face <strong>data drift</strong>,
+  emerging entities, domain changes, and evolving language. Continuously updating a model can help
+  it adapt, but may also cause <strong>catastrophic forgetting</strong>, where previously acquired
+  knowledge is rapidly lost.
+</p>
+
+<p>
+  To investigate this trade-off, we evaluated OL strategies across several NERC datasets from
+  <strong>Spanish medical</strong> and <strong>English legal</strong> domains, including
+  eHealth-KD, LivingNER, MedProcNER, and Legal-NER. The datasets were reorganized into
+  <strong>base-training, online-update, development, and test</strong> partitions, allowing us
+  to simulate a stream of incoming data and measure both adaptation and retention.
+</p>
+
+<p>
+  Our experimental framework starts with a multilingual Transformer model fine-tuned on the
+  initial training data. The resulting model is then updated incrementally as new samples arrive.
+  We considered three update granularities:
+</p>
+
+<ul>
+  <li><strong>Extreme OL:</strong> the model is updated after every single sample.</li>
+  <li><strong>Moderate OL:</strong> updates are performed every 5 samples.</li>
+  <li><strong>Conservative OL:</strong> updates are performed in batches of 50 samples.</li>
+</ul>
+
+<figure style="text-align: center; margin: 2em 0;">
+  <svg viewBox="0 0 900 220" role="img" aria-label="Online Learning workflow"
+       style="width: 90%; height: auto; max-width: 900px;">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+              markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#777"></path>
+      </marker>
+    </defs>
+
+    <rect x="25" y="75" width="145" height="70" rx="10"
+          fill="#f5f5f5" stroke="#777"/>
+    <text x="97" y="103" text-anchor="middle" font-size="16">TrainBase</text>
+    <text x="97" y="126" text-anchor="middle" font-size="13">initial data</text>
+
+    <line x1="170" y1="110" x2="225" y2="110" stroke="#777"
+          stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="225" y="75" width="170" height="70" rx="10"
+          fill="#f5f5f5" stroke="#777"/>
+    <text x="310" y="103" text-anchor="middle" font-size="16">Base model</text>
+    <text x="310" y="126" text-anchor="middle" font-size="13">Transformer NERC</text>
+
+    <line x1="395" y1="110" x2="450" y2="110" stroke="#777"
+          stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="450" y="60" width="190" height="100" rx="10"
+          fill="#f5f5f5" stroke="#777"/>
+    <text x="545" y="88" text-anchor="middle" font-size="16">OL update</text>
+    <text x="545" y="111" text-anchor="middle" font-size="13">Reg. / LoRA / EWC</text>
+    <text x="545" y="134" text-anchor="middle" font-size="13">+ optional replay</text>
+
+    <line x1="640" y1="110" x2="695" y2="110" stroke="#777"
+          stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="695" y="75" width="180" height="70" rx="10"
+          fill="#f5f5f5" stroke="#777"/>
+    <text x="785" y="103" text-anchor="middle" font-size="16">Evaluate</text>
+    <text x="785" y="126" text-anchor="middle" font-size="13">new + old + test data</text>
+
+    <path d="M 785 145 C 785 190, 500 195, 545 160"
+          fill="none" stroke="#777" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="665" y="205" text-anchor="middle" font-size="13" fill="#555">
+      repeat until TrainOL is processed
+    </text>
+  </svg>
+
+  <figcaption style="font-size: 0.9em; color: #555; margin-top: 0.5em;">
+    Online Learning workflow. A base Transformer NERC model is incrementally updated with
+    incoming samples and evaluated on new data, previously learned data, and the test set.
+  </figcaption>
+</figure>
+
+<p>
+  We compared several strategies for reducing forgetting while retaining the ability to learn from
+  new observations:
+</p>
+
+<ul>
+  <li>
+    <strong>Regularization:</strong> standard fine-tuning with different learning rates,
+    regularization settings, and layer-freezing configurations.
+  </li>
+  <li>
+    <strong>Low-Rank Adaptation (LoRA):</strong> the original model weights remain frozen while
+    lightweight low-rank updates are learned, providing parameter-efficient adaptation.
+  </li>
+  <li>
+    <strong>Elastic Weight Consolidation (EWC):</strong> important parameters are constrained
+    during updates so that knowledge learned previously is less likely to be overwritten.
+  </li>
+  <li>
+    <strong>Replay:</strong> selected examples from the original training data are periodically
+    mixed with incoming samples to help preserve previous knowledge.
+  </li>
+</ul>
+
+<p>
+  We performed <strong>135 experimental configurations</strong>, resulting in
+  <strong>135,903 online updates</strong> across the datasets. The evaluation measured both
+  <strong>forgetting</strong>, using the change in F1 per update, and <strong>effectiveness</strong>,
+  measuring how often an online update improved performance on the newly introduced data.
+</p>
+
+<p>
+  The results reveal a consistent <strong>plasticity–stability trade-off</strong>. With very small
+  updates, models adapt less effectively because the gradients are noisy and provide a weaker
+  estimate of the incoming distribution. Larger updates substantially improve adaptation:
+  with batches of five samples, some configurations reached <strong>88.13% effectiveness</strong>,
+  compared with <strong>32.36%</strong> for the baseline. However, this increased effectiveness
+  came with greater forgetting of previously learned information.
+</p>
+
+<p>
+  Among the evaluated methods, <strong>EWC provided the most balanced behaviour</strong>, offering
+  competitive adaptation while better preserving previously learned knowledge. Replay was also
+  important for mitigating forgetting, particularly in moderate update scenarios. In contrast,
+  <strong>LoRA performed competitively for very small updates but showed substantially higher
+  forgetting in larger-update settings</strong>.
+</p>
+
+<p>
+  Overall, the study shows that Online Learning can make Transformer-based NERC systems more
+  responsive to evolving data, but there is no single strategy that eliminates forgetting.
+  The appropriate method depends on the application: approaches such as <strong>EWC</strong> are
+  preferable when retaining historical knowledge is critical, while <strong>LoRA</strong> can be
+  attractive when rapid adaptation is prioritized. The findings highlight the importance of
+  choosing the update size and learning strategy jointly rather than treating Online Learning as
+  a one-size-fits-all solution.
+</p>
+
+<div style="font-size: 0.85em; color: #555; border-top: 1px solid #ddd; margin-top: 2em; padding-top: 1em;">
+  <p style="margin: 0.5em 0;">
+    <strong>Reference:</strong> Turón, P., &amp; Cuadros, M. (2026).
+    <em>Learning Without Forgetting: Online Adaptation of Transformer-based NERC Models.</em>
+    SEPLN 2026.
+  </p>
+</div>
