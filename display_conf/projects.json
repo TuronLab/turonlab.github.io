@@ -1,5 +1,10 @@
 [
     {
+        "title": "Learning Without Forgetting: Online Learning for NERC",
+        "thumbnail": "assets/projects/ol/thumbnail.png",
+        "content": "assets/projects/ol/project.html"
+    },
+    {
         "title": "Perplexity, Uncertainty, and the Limits of Active Learning",
         "thumbnail": "assets/projects/al/temporal_thumbnail.png",
         "content": "assets/projects/al/project.html"
@@ -30,11 +35,6 @@
         "thumbnail": "assets/projects/eithos/eithos.jpg",
         "content": "assets/projects/eithos/project.html",
         "fitToWidth": false
-    },
-    {
-        "title": "Learning Without Forgetting: Online Learning for NERC",
-        "thumbnail": "assets/projects/ol/thumbnail.png",
-        "content": "assets/projects/ol/project.html"
     },
     {
         "title": "Impact of Multimodal LLMs for Document Understanding",
